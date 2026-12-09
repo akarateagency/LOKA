@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { supabase } from '@/lib/supabase';
 import { useAuthStore } from '@/store/authStore';
 import * as WebBrowser from 'expo-web-browser';
@@ -54,6 +55,16 @@ export async function signOut() {
  * (schéma `loka://`) sans jamais quitter l'app.
  */
 export async function signInWithGoogle() {
+  // Web : redirection pleine page (la popup openAuthSessionAsync ne revient
+  // jamais). La session est reprise au retour via detectSessionInUrl.
+  if (Platform.OS === 'web') {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin },
+    });
+    return { error };
+  }
+
   const redirectTo = Linking.createURL('auth/callback');
 
   const { data, error } = await supabase.auth.signInWithOAuth({
