@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { signInWithEmail, signUpWithEmail, signInWithGoogle } from '@/hooks/useAuth';
+import { signInWithEmail, signUpWithEmail, signInWithGoogle, signInAsGuest } from '@/hooks/useAuth';
 import { useTheme } from '@/hooks/useTheme';
 import { Button } from '@/components/Button';
 import { radii, spacing, fonts } from '@/theme/tokens';
@@ -34,6 +34,16 @@ export default function LoginScreen() {
     setBusy(true);
     try {
       const { error } = await signInWithGoogle();
+      if (error) Alert.alert('Erreur', error.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitGuest = async () => {
+    setBusy(true);
+    try {
+      const { error } = await signInAsGuest(name);
       if (error) Alert.alert('Erreur', error.message);
     } finally {
       setBusy(false);
@@ -104,6 +114,19 @@ export default function LoginScreen() {
         variant="secondary"
         loading={busy}
       />
+
+      {mode === 'signin' && (
+        <>
+          <TextInput
+            style={[styles.input, { marginTop: spacing.sm }]}
+            placeholder="Prénom (facultatif)"
+            placeholderTextColor={colors.textMuted}
+            value={name}
+            onChangeText={setName}
+          />
+          <Button title="Entrer sans compte" onPress={submitGuest} variant="secondary" loading={busy} />
+        </>
+      )}
 
       <Pressable onPress={() => setMode(mode === 'signin' ? 'signup' : 'signin')}>
         <Text style={styles.switchText}>

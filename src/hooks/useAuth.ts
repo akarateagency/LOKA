@@ -42,6 +42,13 @@ export async function signUpWithEmail(email: string, password: string, name: str
   });
 }
 
+/** Entrée sans compte : session anonyme Supabase (email/mot de passe ajoutables plus tard). */
+export async function signInAsGuest(name?: string) {
+  return supabase.auth.signInAnonymously({
+    options: { data: { name: name?.trim() || 'Invité' } },
+  });
+}
+
 export async function signOut() {
   return supabase.auth.signOut();
 }
