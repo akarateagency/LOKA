@@ -15,6 +15,7 @@ export function PulseMarker({ label, avatarUrl, placeLabel, color, size = 40 }: 
   const { colors } = useTheme();
   const ringColor = color ?? colors.live;
   const scale = useRef(new Animated.Value(0)).current;
+  const scale2 = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     const loop = Animated.loop(
@@ -25,12 +26,30 @@ export function PulseMarker({ label, avatarUrl, placeLabel, color, size = 40 }: 
         useNativeDriver: true,
       })
     );
+    // Second anneau décalé d'un demi-cycle -> effet concentrique.
+    const loop2 = Animated.sequence([
+      Animated.delay(900),
+      Animated.loop(
+        Animated.timing(scale2, {
+          toValue: 1,
+          duration: 1800,
+          easing: Easing.out(Easing.ease),
+          useNativeDriver: true,
+        })
+      ),
+    ]);
     loop.start();
-    return () => loop.stop();
-  }, [scale]);
+    loop2.start();
+    return () => {
+      loop.stop();
+      loop2.stop();
+    };
+  }, [scale, scale2]);
 
   const ringScale = scale.interpolate({ inputRange: [0, 1], outputRange: [1, 2.2] });
   const ringOpacity = scale.interpolate({ inputRange: [0, 1], outputRange: [0.5, 0] });
+  const ring2Scale = scale2.interpolate({ inputRange: [0, 1], outputRange: [1, 2.2] });
+  const ring2Opacity = scale2.interpolate({ inputRange: [0, 1], outputRange: [0.5, 0] });
 
   return (
     <View style={{ alignItems: 'center' }}>
@@ -45,6 +64,19 @@ export function PulseMarker({ label, avatarUrl, placeLabel, color, size = 40 }: 
               borderColor: ringColor,
               transform: [{ scale: ringScale }],
               opacity: ringOpacity,
+            },
+          ]}
+        />
+        <Animated.View
+          style={[
+            styles.ring,
+            {
+              width: size,
+              height: size,
+              borderRadius: size / 2,
+              borderColor: ringColor,
+              transform: [{ scale: ring2Scale }],
+              opacity: ring2Opacity,
             },
           ]}
         />

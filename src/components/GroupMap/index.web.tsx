@@ -15,7 +15,21 @@ import type { VisibleMemberLocation, SavedPlace } from '@/types';
  * par défaut.
  */
 
+// Anneaux concentriques "live" : injectés une seule fois.
+let pulseCssInjected = false;
+function ensurePulseCss() {
+  if (pulseCssInjected || typeof document === 'undefined') return;
+  pulseCssInjected = true;
+  const el = document.createElement('style');
+  el.textContent =
+    '@keyframes loka-pulse{0%{transform:scale(1);opacity:.55}100%{transform:scale(2.6);opacity:0}}' +
+    '.loka-ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--loka-accent);animation:loka-pulse 2.4s ease-out infinite;pointer-events:none}' +
+    '.loka-ring.r2{animation-delay:1.2s}';
+  document.head.appendChild(el);
+}
+
 function memberIcon(m: VisibleMemberLocation, accent: string) {
+  ensurePulseCss();
   const initials = (m.name ?? '?').slice(0, 2).toUpperCase();
   const inner = m.avatar_url
     ? `<img src="${m.avatar_url}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;display:block" />`
@@ -25,7 +39,7 @@ function memberIcon(m: VisibleMemberLocation, accent: string) {
     : '';
   return L.divIcon({
     html: `<div style="display:flex;flex-direction:column;align-items:center">
-      <div style="padding:3px;background:${accent}33;border-radius:50%">${inner}</div>${place}</div>`,
+      <div style="position:relative;padding:3px;background:${accent}33;border-radius:50%;--loka-accent:${accent}"><span class="loka-ring"></span><span class="loka-ring r2"></span><div style="position:relative">${inner}</div></div>${place}</div>`,
     className: '',
     iconSize: [42, 42],
     iconAnchor: [21, 21],

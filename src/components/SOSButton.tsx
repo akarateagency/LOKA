@@ -56,6 +56,7 @@ export function SOSButton({ onConfirm }: Props) {
   return (
     <View style={styles.wrapper}>
       <Svg width={SIZE} height={SIZE} style={StyleSheet.absoluteFill}>
+        <Circle cx={SIZE / 2} cy={SIZE / 2} r={RADIUS - 3} stroke={SOS_RED + '55'} strokeWidth={1} fill="none" />
         <Circle
           cx={SIZE / 2}
           cy={SIZE / 2}
